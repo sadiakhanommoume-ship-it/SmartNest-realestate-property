@@ -1,0 +1,39 @@
+@model List<AdminPropertyListItemDto>
+@{
+    ViewData["Title"] = "Deleted Properties";
+    ViewData["Crumb"] = "Deleted Properties";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Deleted Properties</h2>
+        <p>Soft-deleted listings. The record stays in the database but is hidden from the public site.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <input class="search" data-table="delTable" oninput="filterRows(this)" placeholder="Search property, location or agent..." />
+    </div>
+    <div class="table-wrap">
+        <table id="delTable">
+            <thead><tr><th>Property</th><th>Agent</th><th>Price</th><th>Last status</th><th>State</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr data-search="@($"{p.Title} {p.Location} {p.AgentName}".ToLowerInvariant())">
+                        <td><div class="property-title">@p.Title</div><span class="muted">@p.Location</span></td>
+                        <td>@p.AgentName</td>
+                        <td><b>৳@p.Price.ToString("N0")</b></td>
+                        <td>@p.Status</td>
+                        <td><partial name="_StatusPill" model='"Deleted"' /></td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="5">No deleted properties.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

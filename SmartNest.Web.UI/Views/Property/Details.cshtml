@@ -1,0 +1,137 @@
+@model PropertyDetailDto
+@{
+    ViewData["Title"] = Model.Title;
+    var isGuest = User.Identity?.IsAuthenticated != true;
+    var returnUrl = $"/Property/Details/{Model.Id}";
+}
+
+<p class="muted"><a href="/">Home</a> / @Model.Location / @Model.Title</p>
+
+<div class="detail-grid">
+    <div>
+        <div class="gallery big">
+            @foreach (var url in Model.ImageUrls)
+            {
+                <img src="@url" alt="@Model.Title" />
+            }
+            @if (!Model.ImageUrls.Any())
+            {
+                <div class="photo"><span>No photo</span></div>
+            }
+        </div>
+
+        <h2>Description</h2>
+        <p>@Model.Description</p>
+
+        <h3>Property facts</h3>
+        <div class="facts">
+            <div><span>Type</span><b>@Model.PropertyType</b></div>
+            <div><span>Bedrooms</span><b>@Model.Bedrooms</b></div>
+            <div><span>Bathrooms</span><b>@Model.Bathrooms</b></div>
+            <div><span>Area</span><b>@Model.AreaSqft sqft</b></div>
+            <div><span>Views</span><b>@Model.ViewCount</b></div>
+            <div><span>Listed on</span><b>@Model.CreatedAt.ToString("dd MMM yyyy")</b></div>
+        </div>
+
+        @if (Model.Amenities.Any())
+        {
+            <h3>Amenities</h3>
+            <p>
+                @foreach (var a in Model.Amenities) { <span class="tag tag-green">@a</span> }
+            </p>
+        }
+    </div>
+
+    <div>
+        <div class="panel">
+            <span class="badge">For @Model.ListingType</span>
+            <h2>@Model.Title</h2>
+            <p class="muted">@Model.Location</p>
+            <p class="price big-price">BDT @Model.Price.ToString("N0")@(Model.ListingType == ListingType.Rent ? " / month" : "")</p>
+            <p class="muted">@Model.Bedrooms bedrooms, @Model.Bathrooms bathrooms, @Model.AreaSqft sqft</p>
+
+            @if (Model.CanContact)
+            {
+                if (Model.IsFavorite)
+                {
+                    <form asp-area="" asp-controller="Favorites" asp-action="Remove" method="post">
+                        <input type="hidden" name="propertyId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn btn-outline btn-block">Remove from favorites</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-area="" asp-controller="Favorites" asp-action="Add" method="post">
+                        <input type="hidden" name="propertyId" value="@Model.Id" />
+                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                        <button type="submit" class="btn btn-outline btn-block">Save to favorites</button>
+                    </form>
+                }
+            }
+            else if (isGuest)
+            {
+                <a class="btn btn-outline btn-block" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Login to save to favorites</a>
+            }
+        </div>
+
+        <div class="panel">
+            <h3>Agent</h3>
+            <p><b>@Model.AgentName</b></p>
+            @if (isGuest)
+            {
+                <p class="muted">Login to see the agent's phone and email.</p>
+            }
+            else
+            {
+                <p class="muted">Phone: @Model.AgentPhone<br />Email: @Model.AgentEmail</p>
+            }
+
+            @if (Model.CanContact)
+            {
+                <h4>Send an inquiry</h4>
+                <form asp-area="" asp-controller="Inquiries" asp-action="Send" method="post">
+                    <input type="hidden" name="PropertyId" value="@Model.Id" />
+                    <textarea name="Message" class="input" rows="4" minlength="10" maxlength="500" required placeholder="Write your message (10 to 500 characters)"></textarea>
+                    <button type="submit" class="btn btn-solid btn-block">Send inquiry</button>
+                </form>
+            }
+            else if (isGuest)
+            {
+                <a class="btn btn-solid btn-block" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl">Login to send an inquiry</a>
+            }
+        </div>
+
+        @if (Model.CanContact)
+        {
+            <div class="panel">
+                <h4>Request a site visit</h4>
+                <form asp-area="" asp-controller="Visits" asp-action="Request" method="post">
+                    <input type="hidden" name="PropertyId" value="@Model.Id" />
+                    <input type="datetime-local" name="PreferredDate" class="input" required />
+                    <textarea name="Note" class="input" rows="2" maxlength="500" placeholder="Note for the agent (optional)"></textarea>
+                    <button type="submit" class="btn btn-outline btn-block">Request visit</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <details>
+                    <summary>Report this listing</summary>
+                    <form asp-area="" asp-controller="Report" asp-action="Create" method="post">
+                        <input type="hidden" name="PropertyId" value="@Model.Id" />
+                        <select name="Reason" class="input" required>
+                            <option value="">Choose a reason</option>
+                            <option>Fake listing</option>
+                            <option>Wrong information</option>
+                            <option>Already sold or rented</option>
+                            <option>Spam</option>
+                            <option>Other</option>
+                        </select>
+                        <textarea name="Details" class="input" rows="2" maxlength="1000" placeholder="Details (optional)"></textarea>
+                        <button type="submit" class="btn btn-outline btn-block">Send report</button>
+                    </form>
+                </details>
+            </div>
+        }
+    </div>
+</div>

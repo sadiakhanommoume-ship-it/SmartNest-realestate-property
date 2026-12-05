@@ -1,0 +1,48 @@
+@model List<PendingPropertyDto>
+@{
+    ViewData["Title"] = "Pending Approvals";
+    ViewData["Crumb"] = "Pending Approvals";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Pending Approvals</h2>
+        <p>Review listing records and decide whether they become public. Properties whose listing fee is unpaid are not shown here yet.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <input class="search" data-table="pendingTable" oninput="filterRows(this)" placeholder="Search property, location or agent..." aria-label="Search properties" />
+    </div>
+    <div class="table-wrap">
+        <table id="pendingTable">
+            <thead><tr><th>Property</th><th>Agent</th><th>Price</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr data-search="@($"{p.Title} {p.Location} {p.AgentName}".ToLowerInvariant())">
+                        <td><div class="property-title">@p.Title</div><span class="muted">@p.Location</span></td>
+                        <td>@p.AgentName</td>
+                        <td><b>৳@p.Price.ToString("N0")</b></td>
+                        <td>@p.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td><partial name="_StatusPill" model='"Pending"' /></td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" title="View details" asp-action="Details" asp-route-id="@p.Id"><i class="fa-regular fa-eye"></i></a>
+                                <form asp-action="Approve" asp-route-id="@p.Id" method="post">
+                                    <button type="submit" class="action approve" title="Approve"><i class="fa-solid fa-check"></i></button>
+                                </form>
+                                <button type="button" class="action reject" title="Reject" data-id="@p.Id" data-title="@p.Title" onclick="openReject(this)"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="6">No properties are waiting for approval.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

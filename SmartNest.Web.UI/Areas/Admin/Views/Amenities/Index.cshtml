@@ -1,0 +1,51 @@
+﻿@model List<AmenityDto>
+@{
+    ViewData["Title"] = "Amenities";
+    ViewData["Crumb"] = "Property Configuration / Amenities";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Amenities</h2>
+        <p>Configure the facilities (Lift, Parking, Generator ...) that agents can tick for a property.</p>
+    </div>
+</div>
+
+<div class="notice"><i class="fa-solid fa-circle-info"></i> An amenity already used by a property cannot be deleted. Untick "Active" to hide it from new listings.</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h3>Amenities</h3>
+        <a class="primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add Amenity</a>
+    </div>
+    <div class="toolbar">
+        <input class="search" data-table="amenityTable" oninput="filterRows(this)" placeholder="Search amenity..." />
+    </div>
+    <div class="table-wrap">
+        <table id="amenityTable">
+            <thead><tr><th>Amenity</th><th>Used by</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr data-search="@a.Name.ToLowerInvariant()">
+                        <td class="property-title">@a.Name</td>
+                        <td>@a.UsedCount properties</td>
+                        <td><partial name="_StatusPill" model='a.IsActive ? "Active" : "Blocked"' /></td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" asp-action="Edit" asp-route-id="@a.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Delete this amenity?');">
+                                    <button type="submit" class="action reject">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="4">No amenities yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

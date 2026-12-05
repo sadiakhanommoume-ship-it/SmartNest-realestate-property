@@ -1,0 +1,42 @@
+@model List<LookupItemDto>
+@{
+    ViewData["Title"] = "Property Types";
+    ViewData["Crumb"] = "Property Configuration / Property Types";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Property Types</h2>
+        <p>Configure the property types available to property agents.</p>
+    </div>
+</div>
+
+<div class="notice"><i class="fa-solid fa-circle-info"></i> A type already used by a property cannot be deleted. Names must be unique.</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h3>Property Types</h3>
+        <a class="primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add Property Type</a>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Name</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="property-title">@t.Name</td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" asp-action="Edit" asp-route-id="@t.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@t.Id" method="post" onsubmit="return confirm('Delete this property type?');">
+                                    <button type="submit" class="action reject">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

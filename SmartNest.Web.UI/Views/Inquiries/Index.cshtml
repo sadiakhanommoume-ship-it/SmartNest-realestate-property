@@ -1,0 +1,35 @@
+@model List<InquiryItemDto>
+@{
+    ViewData["Title"] = "My inquiries";
+}
+
+<h1>My inquiries</h1>
+
+@if (!Model.Any())
+{
+    <p class="muted">You have not sent any inquiry yet.</p>
+}
+
+@foreach (var i in Model)
+{
+    <div class="panel">
+        <div class="page-head">
+            <h3><a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@i.PropertyId">@i.PropertyTitle</a></h3>
+            <span class="muted">@i.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+        </div>
+        <p>@i.Message</p>
+
+        @foreach (var r in i.Replies)
+        {
+            <div class="reply @(r.IsFromAgent ? "agent-reply" : "")">
+                <b>@(r.IsFromAgent ? "Agent: " : "You: ")@r.SenderName</b>
+                <span class="muted"> @r.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</span>
+                <p>@r.Message</p>
+            </div>
+        }
+        @if (!i.Replies.Any())
+        {
+            <p class="muted">No reply yet.</p>
+        }
+    </div>
+}

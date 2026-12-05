@@ -1,0 +1,67 @@
+@model List<AdminPropertyListItemDto>
+@{
+    var status = ViewBag.Status as PropertyStatus?;
+    var heading = status switch
+    {
+        PropertyStatus.Approved => "Approved Properties",
+        PropertyStatus.Rejected => "Rejected Properties",
+        PropertyStatus.Pending => "Pending Properties",
+        _ => "All Properties"
+    };
+    ViewData["Title"] = heading;
+    ViewData["Crumb"] = heading;
+}
+
+<div class="section-top">
+    <div>
+        <h2>@heading</h2>
+        <p>Review listing records, moderation status, agent details and approval decisions.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <input class="search" data-table="propTable" oninput="filterRows(this)" placeholder="Search property, location or agent..." aria-label="Search properties" />
+        <select class="select" onchange="location.href=this.value" aria-label="Filter by status">
+            <option value="@Url.Action("Index", "Properties", new { area = "Admin" })" selected="@(status == null)">All statuses</option>
+            <option value="@Url.Action("Index", "Properties", new { area = "Admin", status = "Pending" })" selected="@(status == PropertyStatus.Pending)">Pending</option>
+            <option value="@Url.Action("Index", "Properties", new { area = "Admin", status = "Approved" })" selected="@(status == PropertyStatus.Approved)">Approved</option>
+            <option value="@Url.Action("Index", "Properties", new { area = "Admin", status = "Rejected" })" selected="@(status == PropertyStatus.Rejected)">Rejected</option>
+        </select>
+    </div>
+    <div class="table-wrap">
+        <table id="propTable">
+            <thead><tr><th>Property</th><th>Agent</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr data-search="@($"{p.Title} {p.Location} {p.AgentName}".ToLowerInvariant())">
+                        <td><div class="property-title">@p.Title</div><span class="muted">@p.Location · @p.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</span></td>
+                        <td>@p.AgentName</td>
+                        <td><b>৳@p.Price.ToString("N0")</b></td>
+                        <td><partial name="_StatusPill" model="@p.Status.ToString()" /></td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" title="View details" asp-action="Details" asp-route-id="@p.Id"><i class="fa-regular fa-eye"></i></a>
+                                @if (p.Status == PropertyStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@p.Id" method="post">
+                                        <button type="submit" class="action approve" title="Approve"><i class="fa-solid fa-check"></i></button>
+                                    </form>
+                                    <button type="button" class="action reject" title="Reject" data-id="@p.Id" data-title="@p.Title" onclick="openReject(this)"><i class="fa-solid fa-xmark"></i></button>
+                                }
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" onsubmit="return confirm('Soft-delete this listing? It will be hidden from public search.');">
+                                    <button type="submit" class="action reject" title="Soft delete"><i class="fa-regular fa-trash-can"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="5">No matching properties found.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

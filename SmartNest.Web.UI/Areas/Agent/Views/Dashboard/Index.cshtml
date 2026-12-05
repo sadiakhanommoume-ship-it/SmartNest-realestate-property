@@ -1,0 +1,72 @@
+@model AgentDashboardViewModel
+@{
+    ViewData["Title"] = "Agent Dashboard";
+}
+
+<div class="page-head">
+    <h1>Agent Dashboard</h1>
+    <div>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Inquiries" asp-action="Index">Inquiries</a>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Visits" asp-action="Index">Visits</a>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Payments" asp-action="Index">My payments</a>
+        <a class="btn btn-solid" asp-area="Agent" asp-controller="Properties" asp-action="Create">+ Add property</a>
+    </div>
+</div>
+
+<div class="stats stats-4">
+    <div class="stat"><span>Total properties</span><b>@Model.Stats.TotalProperties</b></div>
+    <div class="stat"><span>Pending approval</span><b>@Model.Stats.PendingApproval</b></div>
+    <div class="stat"><span>Inquiries</span><b>@Model.Stats.Inquiries</b></div>
+    <div class="stat"><span>Total views</span><b>@Model.Stats.TotalViews</b></div>
+</div>
+
+<h2>My properties</h2>
+<table class="table">
+    <thead>
+        <tr><th>Property</th><th>Location</th><th>Price</th><th>Status</th><th>Inquiries</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model.Properties)
+        {
+            var cls = p.Status switch
+            {
+                PropertyStatus.Approved => "tag tag-green",
+                PropertyStatus.Rejected => "tag tag-red",
+                _ => "tag tag-amber"
+            };
+            <tr>
+                <td>
+                    <b>@p.Title</b>
+                    @if (p.Status == PropertyStatus.Rejected && !string.IsNullOrEmpty(p.RejectionReason))
+                    {
+                        <div class="reason">Reason: @p.RejectionReason</div>
+                    }
+                </td>
+                <td>@p.Location</td>
+                <td>@p.Price.ToString("N0")</td>
+                <td>
+                    <span class="@cls">@p.Status</span>
+                    @if (p.PaymentDueId != null)
+                    {
+                        <div class="reason">Fee due: BDT @(p.FeeDue?.ToString("N0"))</div>
+                    }
+                </td>
+                <td>@p.Inquiries</td>
+                <td class="actions">
+                    @if (p.PaymentDueId != null)
+                    {
+                        <a class="btn btn-solid" asp-area="Agent" asp-controller="Payments" asp-action="Pay" asp-route-id="@p.PaymentDueId">Pay now</a>
+                    }
+                    <a class="btn btn-outline" asp-area="Agent" asp-controller="Properties" asp-action="Edit" asp-route-id="@p.Id">Edit</a>
+                    <form asp-area="Agent" asp-controller="Properties" asp-action="Delete" asp-route-id="@p.Id" method="post" class="inline" onsubmit="return confirm('Delete this property?');">
+                        <button type="submit" class="btn btn-outline">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        @if (!Model.Properties.Any())
+        {
+            <tr><td colspan="6" class="muted">You have not added any property yet. Click "+ Add property".</td></tr>
+        }
+    </tbody>
+</table>

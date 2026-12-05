@@ -1,0 +1,152 @@
+@inject SmartNest.Facade.Interfaces.INotificationFacade Notifications
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    string Q(string key) => Context.Request.Query[key].ToString();
+
+    var displayName = User.Identity?.Name ?? "Administrator";
+    var initials = string.Concat(displayName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpperInvariant(w[0])));
+    if (initials.Length == 0) initials = "AD";
+
+    var unread = await Notifications.CountUnreadAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var pageTitle = ViewData["Title"]?.ToString() ?? "Dashboard";
+    var crumb = ViewData["Crumb"]?.ToString() ?? pageTitle;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SmartNest | @pageTitle</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/admin.css" />
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleMobile(false)"></div>
+<div class="app">
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" style="text-decoration:none">
+            <div class="brand-icon"><i class="fa-solid fa-house-chimney"></i></div>
+            <div><strong>SmartNest</strong><small>ADMIN CONSOLE</small></div>
+        </a>
+
+            @foreach (var navSection in AdminNav.Sections)
+            {
+                <div class="nav-heading">@navSection.Header</div>
+                foreach (var group in navSection.Groups)
+            {
+                var hasActive = group.Links.Any(l => AdminNav.IsActive(l, controller, action, Q));
+                <div class="nav-group">
+                    <button type="button" class="nav-btn @(hasActive ? "open" : "")" onclick="toggleGroup(this)">
+                        <i class="fa-solid @group.Icon"></i><span>@group.Name</span><i class="fa-solid fa-chevron-right chevron"></i>
+                    </button>
+                    <div class="subnav @(hasActive ? "open" : "")">
+                        @foreach (var link in group.Links)
+                        {
+                            if (link.IsLogout)
+                            {
+                                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post">
+                                    <button type="submit"><span>@link.Label</span><i class="fa-solid fa-right-from-bracket"></i></button>
+                                </form>
+                            }
+                            else
+                            {
+                                var rv = new RouteValueDictionary { ["area"] = "Admin" };
+                                foreach (var kv in link.Query) { rv[kv.Key] = kv.Value; }
+                                var active = AdminNav.IsActive(link, controller, action, Q);
+                                <a class="@(active ? "active" : "")" href="@Url.Action(link.Action, link.Controller, rv)">
+                                    <span>@link.Label</span>
+                                    @if (link.ComingSoon) { <i class="fa-solid fa-circle-info soon" title="Coming soon"></i> }
+                                </a>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="sidebar-bottom">
+            <div class="admin-mini">
+                <div class="avatar">@initials</div>
+                <div><b>@displayName</b><small>Admin Account</small></div>
+            </div>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-title">
+                <button class="icon-btn mobile-toggle" type="button" onclick="toggleMobile(true)" aria-label="Open menu"><i class="fa-solid fa-bars"></i></button>
+                <div>
+                    <h1>@pageTitle</h1>
+                    <p>SmartNest / <span>@crumb</span></p>
+                </div>
+            </div>
+            <div class="top-actions">
+                <a class="icon-btn" asp-area="" asp-controller="Notifications" asp-action="Index" title="Notifications">
+                    <i class="fa-regular fa-bell"></i>@if (unread > 0) { <span class="notification-dot"></span> }
+                </a>
+                <a class="account" asp-area="Admin" asp-controller="Profile" asp-action="Index">
+                    <div class="avatar">@initials</div><span>@displayName</span>
+                </a>
+            </div>
+        </header>
+
+        <main class="content">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root">
+    @if (TempData["Success"] != null) { <div class="toast">@TempData["Success"]</div> }
+    @if (TempData["Error"] != null) { <div class="toast error">@TempData["Error"]</div> }
+</div>
+<form id="csrfForm" style="display:none">@Html.AntiForgeryToken()</form>
+
+<script>
+    const rejectBase = '@Url.Action("Reject", "Properties", new { area = "Admin" })/';
+
+    function toggleMobile(open) {
+        document.getElementById('sidebar').classList.toggle('mobile-open', open);
+        document.getElementById('overlay').classList.toggle('mobile-open', open);
+    }
+    function toggleGroup(btn) {
+        btn.classList.toggle('open');
+        btn.nextElementSibling.classList.toggle('open');
+    }
+    function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    function esc(s) {
+        return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function csrfToken() {
+        return document.querySelector('#csrfForm input[name=__RequestVerificationToken]').value;
+    }
+
+    // "Reject" opens a dialog that asks for the (mandatory) reason, then posts it to the server
+    function openReject(btn) {
+        const id = btn.dataset.id, title = btn.dataset.title;
+        document.getElementById('modal-root').innerHTML =
+            '<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal">' +
+            '<h3>Reject property #' + esc(id) + '</h3>' +
+            '<p>' + esc(title) + '. A rejection reason is mandatory and will be shown to the agent.</p>' +
+            '<form method="post" action="' + rejectBase + esc(id) + '">' +
+            '<input type="hidden" name="__RequestVerificationToken" value="' + esc(csrfToken()) + '">' +
+            '<label class="field">Rejection reason<textarea name="reason" required maxlength="500" placeholder="Describe what needs to be corrected..."></textarea></label>' +
+            '<div class="modal-actions"><button type="button" class="secondary" onclick="closeModal()">Cancel</button>' +
+            '<button type="submit" class="primary">Reject Property</button></div></form></div></div>';
+    }
+
+    // live search for the tables
+    function filterRows(input) {
+        const q = input.value.toLowerCase();
+        document.querySelectorAll('#' + input.dataset.table + ' tbody tr[data-search]').forEach(tr => {
+            tr.style.display = tr.dataset.search.includes(q) ? '' : 'none';
+        });
+    }
+
+    setTimeout(() => { document.getElementById('toast-root').innerHTML = ''; }, 4500);
+</script>
+</body>
+</html>

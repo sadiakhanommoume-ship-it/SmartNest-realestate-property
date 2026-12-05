@@ -1,0 +1,351 @@
+@model PagedResult<PropertyListItemDto>
+@using Microsoft.AspNetCore.WebUtilities
+@{
+    ViewData["Title"] = "Home";
+    var f = ViewBag.Filter as PropertySearchDto ?? new PropertySearchDto();
+
+    // keeps the filters when the User goes to another page
+    string PageUrl(int page)
+    {
+        var q = Context.Request.Query
+            .Where(k => !string.Equals(k.Key, "page", StringComparison.OrdinalIgnoreCase))
+            .ToDictionary(k => k.Key, k => (string?)k.Value.ToString());
+        q["page"] = page.ToString();
+        return QueryHelpers.AddQueryString("/", q);
+    }
+}
+
+<div class="hero-banner">
+    <h1>Find your next home</h1>
+    <p>Discover verified apartments, family houses, and prime properties across Bangladesh</p>
+</div>
+
+<form method="get" action="/" class="filter-bar">
+    <select name="ListingType">
+        <option value="">Buy or Rent</option>
+        <option value="Rent" selected="@(f.ListingType == ListingType.Rent)">Rent</option>
+        <option value="Sale" selected="@(f.ListingType == ListingType.Sale)">Buy</option>
+    </select>
+    <select name="LocationId" asp-items="(SelectList)ViewBag.Locations">
+        <option value="">All locations</option>
+    </select>
+    <select name="PropertyTypeId" asp-items="(SelectList)ViewBag.Types">
+        <option value="">All types</option>
+    </select>
+    <input type="number" name="MinPrice" value="@f.MinPrice" placeholder="Min price" min="0" />
+    <input type="number" name="MaxPrice" value="@f.MaxPrice" placeholder="Max price" min="0" />
+    <input type="number" name="Bedrooms" value="@f.Bedrooms" placeholder="Bedrooms" min="0" />
+    <button type="submit" class="btn btn-solid">Search</button>
+    <a class="btn btn-outline" href="/">Clear</a>
+</form>
+
+@if (ViewBag.Error != null)
+{
+    <p class="flash flash-err">@ViewBag.Error</p>
+}
+else if (!Model.Items.Any())
+{
+    <p class="muted">No approved properties found.</p>
+}
+
+<div class="grid">
+    @foreach (var p in Model.Items)
+    {
+        <a class="card-link" asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@p.Id">
+            <div class="card">
+                <div class="photo">
+                    @if (p.MainImageUrl == null)
+                    {
+                        <span>Property photo</span>
+                    }
+                    else
+                    {
+                        <img src="@p.MainImageUrl" alt="@p.Title" />
+                    }
+                </div>
+                <div class="card-body">
+                    <span class="badge">For @p.ListingType</span>
+                    <h3>@p.Title</h3>
+                    <p class="muted">@p.Location</p>
+                    <p class="price">BDT @p.Price.ToString("N0")@(p.ListingType == ListingType.Rent ? " / month" : "")</p>
+                    <p class="muted">@p.Bedrooms bed, @p.Bathrooms bath, @p.AreaSqft sqft</p>
+                </div>
+            </div>
+        </a>
+    }
+</div>
+
+@if (Model.TotalPages > 1)
+{
+    <div class="pager">
+        @if (Model.Page > 1) { <a class="chip" href="@PageUrl(Model.Page - 1)">&laquo; Previous</a> }
+        <span class="muted">Page @Model.Page of @Model.TotalPages (@Model.TotalCount properties)</span>
+        @if (Model.Page < Model.TotalPages) { <a class="chip" href="@PageUrl(Model.Page + 1)">Next &raquo;</a> }
+    </div>
+}
+<style>
+    /* 1. Luxury Midnight & Gold Color Variables */
+    :root {
+        --primary-navy: #0f172a;
+        --navy-light: #1e293b;
+        --accent-gold: #d97706;
+        --accent-gold-hover: #b45309;
+        --gold-soft: #fef3c7;
+        --page-bg: #f4f6f9;
+        --text-dark: #0f172a;
+        --text-muted: #64748b;
+    }
+
+    body {
+        background: linear-gradient(180deg, #e2e8f0 0%, #f4f6f9 320px, #f8fafc 100%) !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+        color: var(--text-dark) !important;
+    }
+
+    /* 2. Upgrade Top Navbar (Replaces Green with Midnight Navy & Gold) */
+    .topbar {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px) !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+    }
+
+    .brand {
+        color: var(--primary-navy) !important;
+        font-weight: 800 !important;
+        letter-spacing: -0.6px !important;
+    }
+
+    .topbar nav a, .navlink {
+        color: #334155 !important;
+        font-weight: 600 !important;
+    }
+
+        .topbar nav a:hover, .navlink:hover {
+            color: var(--accent-gold) !important;
+        }
+
+    .topbar .btn-outline {
+        border: 1.5px solid var(--primary-navy) !important;
+        color: var(--primary-navy) !important;
+        background: transparent !important;
+    }
+
+        .topbar .btn-outline:hover {
+            background: var(--primary-navy) !important;
+            color: #ffffff !important;
+        }
+
+    .topbar .btn-solid {
+        background: var(--primary-navy) !important;
+        border-color: var(--primary-navy) !important;
+        color: #ffffff !important;
+    }
+
+        .topbar .btn-solid:hover {
+            background: var(--navy-light) !important;
+        }
+
+    /* 3. Luxury Architectural Hero Banner */
+    .hero-banner {
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.80)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=80') !important;
+        background-size: cover !important;
+        background-position: center !important;
+        padding: 72px 24px 96px !important;
+        text-align: center !important;
+        color: #ffffff !important;
+        border-radius: 20px !important;
+        margin-bottom: -48px !important;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18) !important;
+    }
+
+        .hero-banner h1 {
+            color: #ffffff !important;
+            font-size: 42px !important;
+            font-weight: 800 !important;
+            margin: 0 0 12px !important;
+            letter-spacing: -0.8px !important;
+        }
+
+        .hero-banner p {
+            color: #cbd5e1 !important;
+            font-size: 16px !important;
+            max-width: 600px !important;
+            margin: 0 auto !important;
+        }
+
+    /* 4. Single-Row Sleek Floating Search Bar */
+    .filter-bar {
+        background: #ffffff !important;
+        padding: 16px !important;
+        border-radius: 16px !important;
+        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.12) !important;
+        border: 1px solid #e2e8f0 !important;
+        display: grid !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr)) auto auto !important;
+        gap: 10px !important;
+        align-items: center !important;
+        position: relative !important;
+        z-index: 10 !important;
+        margin: 0 auto 38px !important;
+        max-width: 96% !important;
+    }
+
+        .filter-bar select,
+        .filter-bar input {
+            width: 100% !important;
+            min-width: 0 !important;
+            height: 46px !important;
+            padding: 0 12px !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            background-color: #f8fafc !important;
+            font-size: 13.5px !important;
+            color: var(--text-dark) !important;
+            transition: all 0.2s ease !important;
+        }
+
+            .filter-bar select:focus,
+            .filter-bar input:focus {
+                outline: none !important;
+                border-color: var(--accent-gold) !important;
+                background-color: #ffffff !important;
+                box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16) !important;
+            }
+
+        .filter-bar button[type="submit"],
+        .filter-bar .btn-solid {
+            height: 46px !important;
+            padding: 0 24px !important;
+            background: var(--accent-gold) !important;
+            color: #ffffff !important;
+            border: none !important;
+            border-radius: 10px !important;
+            font-weight: 700 !important;
+            font-size: 14px !important;
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.3) !important;
+            transition: background 0.2s ease, transform 0.15s ease !important;
+        }
+
+            .filter-bar button[type="submit"]:hover,
+            .filter-bar .btn-solid:hover {
+                background: var(--accent-gold-hover) !important;
+                transform: translateY(-1px) !important;
+            }
+
+        .filter-bar a.btn,
+        .filter-bar .btn-outline {
+            height: 46px !important;
+            line-height: 44px !important;
+            padding: 0 16px !important;
+            border-radius: 10px !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #475569 !important;
+            background: #ffffff !important;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            margin-left: 0 !important;
+            text-decoration: none !important;
+        }
+
+            .filter-bar a.btn:hover {
+                background: #f1f5f9 !important;
+                color: var(--primary-navy) !important;
+            }
+
+    /* Responsive wrap for smaller screens */
+    @@media (max-width: 980px) {
+        .filter-bar {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+    }
+
+    /* 5. Modern Property Cards */
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important;
+        gap: 24px !important;
+    }
+
+    .card-link, .card-link * {
+        text-decoration: none !important;
+    }
+
+    .card {
+        background: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 16px !important;
+        overflow: hidden !important;
+        box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05) !important;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
+    }
+
+    .card-link:hover .card {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.12) !important;
+        border-color: var(--accent-gold) !important;
+    }
+
+    .photo {
+        height: 165px !important;
+        background: #e2e8f0 !important;
+        overflow: hidden !important;
+    }
+
+        .photo img {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            transition: transform 0.35s ease !important;
+        }
+
+    .card-link:hover .photo img {
+        transform: scale(1.05) !important;
+    }
+
+    .card-body {
+        padding: 18px 20px !important;
+    }
+
+    .badge {
+        background: var(--gold-soft) !important;
+        color: #92400e !important;
+        padding: 4px 12px !important;
+        border-radius: 20px !important;
+        font-size: 11.5px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
+        display: inline-block !important;
+        margin-bottom: 8px !important;
+    }
+
+    .card-body h3 {
+        color: var(--primary-navy) !important;
+        font-size: 19px !important;
+        font-weight: 700 !important;
+        margin: 0 0 4px !important;
+        text-transform: capitalize !important;
+    }
+
+    .card-body .muted {
+        color: var(--text-muted) !important;
+        font-size: 13.5px !important;
+        margin: 4px 0 !important;
+        text-transform: capitalize !important;
+    }
+
+    .price {
+        color: var(--primary-navy) !important;
+        font-size: 21px !important;
+        font-weight: 800 !important;
+        margin: 10px 0 !important;
+    }
+
+    .card-body .muted:last-child {
+        border-top: 1px solid #f1f5f9 !important;
+        padding-top: 10px !important;
+        margin-top: 10px !important;
+        font-weight: 500 !important;
+        color: #475569 !important;
+        text-transform: none !important;
+    }
+</style>

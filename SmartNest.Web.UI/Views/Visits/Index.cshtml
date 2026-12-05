@@ -1,0 +1,40 @@
+@model List<VisitItemDto>
+@{
+    ViewData["Title"] = "My visits";
+}
+
+<h1>My site visits</h1>
+
+<table class="table">
+    <thead><tr><th>Property</th><th>Agent</th><th>Preferred time</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            var cls = v.Status switch
+            {
+                VisitStatus.Confirmed => "tag tag-green",
+                VisitStatus.Cancelled => "tag tag-red",
+                VisitStatus.Completed => "tag tag-green",
+                _ => "tag tag-amber"
+            };
+            <tr>
+                <td><a asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@v.PropertyId">@v.PropertyTitle</a></td>
+                <td>@v.AgentName</td>
+                <td>@v.PreferredDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                <td><span class="@cls">@v.Status</span></td>
+                <td>
+                    @if (v.Status == VisitStatus.Requested || v.Status == VisitStatus.Confirmed)
+                    {
+                        <form asp-area="" asp-controller="Visits" asp-action="Cancel" asp-route-id="@v.Id" method="post" class="inline" onsubmit="return confirm('Cancel this visit?');">
+                            <button type="submit" class="btn btn-outline">Cancel</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="muted">No visit requests yet. Open a property and click "Request visit".</td></tr>
+        }
+    </tbody>
+</table>

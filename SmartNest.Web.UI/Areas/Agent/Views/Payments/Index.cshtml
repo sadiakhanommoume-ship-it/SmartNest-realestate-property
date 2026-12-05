@@ -1,0 +1,35 @@
+@model List<AgentPaymentDto>
+@{
+    ViewData["Title"] = "My payments";
+}
+
+<div class="page-head">
+    <h1>My payments</h1>
+    <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+</div>
+
+<table class="table">
+    <thead><tr><th>Property</th><th>Fee (BDT)</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            var cls = p.Status == PaymentStatus.Paid ? "tag tag-green" : p.Status == PaymentStatus.Failed ? "tag tag-red" : "tag tag-amber";
+            <tr>
+                <td><b>@p.PropertyTitle</b></td>
+                <td>@p.Amount.ToString("N0")</td>
+                <td><span class="@cls">@p.Status</span></td>
+                <td>@((p.PaidAt ?? p.CreatedAt).ToString("dd MMM yyyy"))</td>
+                <td>
+                    @if (p.Status != PaymentStatus.Paid)
+                    {
+                        <a class="btn btn-solid" asp-action="Pay" asp-route-id="@p.Id">Pay now</a>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="5" class="muted">No fees yet. Your first property is free.</td></tr>
+        }
+    </tbody>
+</table>

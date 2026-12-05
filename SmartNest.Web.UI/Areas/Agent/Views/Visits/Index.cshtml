@@ -1,0 +1,50 @@
+@model List<VisitItemDto>
+@{
+    ViewData["Title"] = "Visit requests";
+}
+
+<div class="page-head">
+    <h1>Visit requests</h1>
+    <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+</div>
+
+<table class="table">
+    <thead><tr><th>Property</th><th>Visitor</th><th>Preferred time</th><th>Note</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+        @foreach (var v in Model)
+        {
+            var cls = v.Status switch
+            {
+                VisitStatus.Confirmed => "tag tag-green",
+                VisitStatus.Cancelled => "tag tag-red",
+                VisitStatus.Completed => "tag tag-green",
+                _ => "tag tag-amber"
+            };
+            <tr>
+                <td><b>@v.PropertyTitle</b></td>
+                <td>@v.UserName<br /><span class="muted">@v.UserPhone</span></td>
+                <td>@v.PreferredDate.ToString("dd MMM yyyy, hh:mm tt")</td>
+                <td>@v.Note</td>
+                <td><span class="@cls">@v.Status</span></td>
+                <td class="actions">
+                    @if (v.Status == VisitStatus.Requested)
+                    {
+                        <form asp-area="Agent" asp-controller="Visits" asp-action="Confirm" asp-route-id="@v.Id" method="post" class="inline">
+                            <button type="submit" class="btn btn-solid">Confirm</button>
+                        </form>
+                    }
+                    @if (v.Status == VisitStatus.Requested || v.Status == VisitStatus.Confirmed)
+                    {
+                        <form asp-area="Agent" asp-controller="Visits" asp-action="Cancel" asp-route-id="@v.Id" method="post" class="inline" onsubmit="return confirm('Cancel this visit?');">
+                            <button type="submit" class="btn btn-outline">Cancel</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        @if (!Model.Any())
+        {
+            <tr><td colspan="6" class="muted">No visit requests yet.</td></tr>
+        }
+    </tbody>
+</table>

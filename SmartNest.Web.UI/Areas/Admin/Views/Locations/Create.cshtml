@@ -1,0 +1,26 @@
+@model LocationSaveDto
+@{
+    ViewData["Title"] = "Add Area";
+    ViewData["Crumb"] = "Location Management / Areas";
+}
+
+<a class="back-link" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to areas</a>
+
+<div class="panel form-panel">
+    <div class="panel-head"><div><h3>Add Area</h3><p>Configure the value used when agents create listings.</p></div></div>
+    <form asp-action="Create" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label class="field">Area name
+            <input asp-for="Name" maxlength="100" placeholder="e.g. Mirpur 10" />
+            <span asp-validation-for="Name" class="field-err"></span>
+        </label>
+        <label class="field">City
+            <select asp-for="City" asp-items="(SelectList)ViewBag.Cities"><option value="">Select city</option></select>
+            <span asp-validation-for="City" class="field-err"></span>
+        </label>
+        <div class="modal-actions">
+            <a class="secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="primary">Save</button>
+        </div>
+    </form>
+</div>

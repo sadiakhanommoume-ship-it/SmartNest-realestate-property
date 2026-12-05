@@ -1,0 +1,123 @@
+@model AdminDashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Crumb"] = "Overview";
+    var recent = ViewBag.Recent as List<AuditLogItemDto> ?? new List<AuditLogItemDto>();
+    var firstName = (User.Identity?.Name ?? "Administrator").Split(' ')[0];
+    var maxStatus = Math.Max(1, Math.Max(Model.Approved, Math.Max(Model.Pending, Model.Rejected)));
+    var maxDay = Math.Max(1, Model.AddedLast7Days.Max(d => d.Count));
+}
+
+<div class="greeting">
+    <h2>Welcome back, @firstName 👋</h2>
+    <p>Here's a summary of your property platform.</p>
+</div>
+
+<div class="stats">
+    <div class="stat"><div><p>Total Users</p><h3>@Model.TotalUsers</h3><small>All registered accounts</small></div><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div></div>
+    <div class="stat"><div><p>Total Agents</p><h3>@Model.Agents</h3><small>Registered agents / owners</small></div><div class="stat-icon green"><i class="fa-solid fa-user-tie"></i></div></div>
+    <div class="stat"><div><p>Total Properties</p><h3>@Model.TotalProperties</h3><small>All active records</small></div><div class="stat-icon purple"><i class="fa-solid fa-building"></i></div></div>
+    <div class="stat"><div><p>Pending Approvals</p><h3>@Model.Pending</h3><small>Waiting for review</small></div><div class="stat-icon amber"><i class="fa-solid fa-clock"></i></div></div>
+</div>
+
+<div class="layout">
+    <div>
+        <div class="panel">
+            <div class="panel-head">
+                <div><h3>Pending Property Approvals</h3><p>Review newly submitted properties</p></div>
+                <a class="link-btn" asp-controller="Properties" asp-action="Pending">View all</a>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Property</th><th>Agent</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.LatestPending)
+                        {
+                            <tr>
+                                <td><div class="property-title">@p.Title</div><span class="muted">@p.Location</span></td>
+                                <td>@p.AgentName</td>
+                                <td><b>৳@p.Price.ToString("N0")</b></td>
+                                <td><partial name="_StatusPill" model='"Pending"' /></td>
+                                <td>
+                                    <div class="actions">
+                                        <a class="action" title="View details" asp-controller="Properties" asp-action="Details" asp-route-id="@p.Id"><i class="fa-regular fa-eye"></i></a>
+                                        <form asp-controller="Properties" asp-action="Approve" asp-route-id="@p.Id" method="post">
+                                            <button type="submit" class="action approve" title="Approve"><i class="fa-solid fa-check"></i></button>
+                                        </form>
+                                        <button type="button" class="action reject" title="Reject" data-id="@p.Id" data-title="@p.Title" onclick="openReject(this)"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Model.LatestPending.Any())
+                        {
+                            <tr><td class="empty" colspan="5">No properties are waiting for approval.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><div><h3>System Overview</h3><p>Additional summary</p></div></div>
+            <div class="detail-grid" style="padding:17px">
+                <div><small>Approved Properties</small><strong>@Model.Approved</strong></div>
+                <div><small>Rejected Properties</small><strong>@Model.Rejected</strong></div>
+                <div><small>Blocked Accounts</small><strong>@Model.BlockedUsers</strong></div>
+                <div><small>Total Inquiries</small><strong>@Model.Inquiries</strong></div>
+            </div>
+        </div>
+
+        <div class="layout" style="grid-template-columns:1fr 1fr">
+            <div class="panel">
+                <div class="panel-head"><div><h3>Properties by status</h3></div></div>
+                <div class="bars">
+                    <div class="hbar"><span>Approved</span><div class="track"><div class="fill g" style="width:@(Model.Approved * 100 / maxStatus)%"></div></div><em>@Model.Approved</em></div>
+                    <div class="hbar"><span>Pending</span><div class="track"><div class="fill a" style="width:@(Model.Pending * 100 / maxStatus)%"></div></div><em>@Model.Pending</em></div>
+                    <div class="hbar"><span>Rejected</span><div class="track"><div class="fill r" style="width:@(Model.Rejected * 100 / maxStatus)%"></div></div><em>@Model.Rejected</em></div>
+                </div>
+            </div>
+            <div class="panel">
+                <div class="panel-head"><div><h3>Added in the last 7 days</h3></div></div>
+                <div class="vbars">
+                    @foreach (var d in Model.AddedLast7Days)
+                    {
+                        <div class="vcol"><b>@d.Count</b><div class="vbar" style="height:@(d.Count * 90 / maxDay)px"></div><span>@d.Date.ToString("ddd")</span></div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="panel">
+            <div class="panel-head"><h3>Quick Actions</h3></div>
+            <div class="quick">
+                <a asp-controller="Properties" asp-action="Pending"><i class="fa-solid fa-clipboard-check"></i>Review Properties</a>
+                <a asp-controller="Users" asp-action="Index"><i class="fa-solid fa-users-gear"></i>Manage Users</a>
+                <a asp-controller="Cities" asp-action="Index"><i class="fa-solid fa-city"></i>Manage Cities</a>
+                <a asp-controller="PropertyTypes" asp-action="Index"><i class="fa-solid fa-house"></i>Property Types</a>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h3>Recent Admin Activity</h3><a class="link-btn" asp-controller="AuditLogs" asp-action="Index">View all</a></div>
+            <div class="activity">
+                @foreach (var a in recent)
+                {
+                    <div class="activity-row">
+                        <div class="activity-bubble"><i class="fa-solid fa-check"></i></div>
+                        <div>
+                            <strong>@a.Action @a.EntityName @a.EntityId</strong>
+                            <small>@a.UserName · @a.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</small>
+                        </div>
+                    </div>
+                }
+                @if (!recent.Any())
+                {
+                    <div class="empty">Admin actions (approve, reject, block, delete) will appear here.</div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

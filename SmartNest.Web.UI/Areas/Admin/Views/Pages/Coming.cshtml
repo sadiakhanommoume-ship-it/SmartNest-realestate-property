@@ -1,0 +1,20 @@
+@{
+    var heading = (string)ViewBag.Heading;
+    ViewData["Title"] = heading;
+    ViewData["Crumb"] = heading;
+}
+
+<div class="section-top">
+    <div>
+        <h2>@heading</h2>
+        <p>This module is filled in the AI step of the project.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="detail">
+        <div class="notice">Coming soon</div>
+        <p>@ViewBag.Text</p>
+        <p><strong>Status:</strong> The database tables are ready. The page will show data once the AI features are built.</p>
+    </div>
+</div>

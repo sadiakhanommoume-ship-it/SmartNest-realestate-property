@@ -1,0 +1,24 @@
+﻿@model AmenitySaveDto
+@{
+    ViewData["Title"] = "Edit Amenity";
+    ViewData["Crumb"] = "Property Configuration / Amenities";
+}
+
+<a class="back-link" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to amenities</a>
+
+<div class="panel form-panel">
+    <div class="panel-head"><div><h3>Edit Amenity</h3><p>Untick Active to hide it from new listings.</p></div></div>
+    <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label class="field">
+            Name
+            <input asp-for="Name" maxlength="100" />
+            <span asp-validation-for="Name" class="field-err"></span>
+        </label>
+        <label class="check"><input type="checkbox" asp-for="IsActive" /> Active</label>
+        <div class="modal-actions">
+            <a class="secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="primary">Update</button>
+        </div>
+    </form>
+</div>

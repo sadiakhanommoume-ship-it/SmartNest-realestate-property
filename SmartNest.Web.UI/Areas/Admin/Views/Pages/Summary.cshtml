@@ -1,0 +1,29 @@
+@model AdminDashboardDto
+@{
+    ViewData["Title"] = "System Summary";
+    ViewData["Crumb"] = "Reports & Analytics / System Summary";
+    var maxStatus = Math.Max(1, Math.Max(Model.Approved, Math.Max(Model.Pending, Model.Rejected)));
+}
+
+<div class="section-top">
+    <div>
+        <h2>System Summary</h2>
+        <p>Overview of the key counts of the platform.</p>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat"><div><p>Total Users</p><h3>@Model.TotalUsers</h3><small>All registered accounts</small></div><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div></div>
+    <div class="stat"><div><p>Total Agents</p><h3>@Model.Agents</h3><small>Agent accounts</small></div><div class="stat-icon green"><i class="fa-solid fa-user-tie"></i></div></div>
+    <div class="stat"><div><p>Total Properties</p><h3>@Model.TotalProperties</h3><small>Not soft-deleted</small></div><div class="stat-icon purple"><i class="fa-solid fa-building"></i></div></div>
+    <div class="stat"><div><p>Total Inquiries</p><h3>@Model.Inquiries</h3><small>Sent to agents</small></div><div class="stat-icon amber"><i class="fa-solid fa-envelope"></i></div></div>
+</div>
+
+<div class="panel">
+    <div class="panel-head"><div><h3>Properties by status</h3></div></div>
+    <div class="bars">
+        <div class="hbar"><span>Approved</span><div class="track"><div class="fill g" style="width:@(Model.Approved * 100 / maxStatus)%"></div></div><em>@Model.Approved</em></div>
+        <div class="hbar"><span>Pending</span><div class="track"><div class="fill a" style="width:@(Model.Pending * 100 / maxStatus)%"></div></div><em>@Model.Pending</em></div>
+        <div class="hbar"><span>Rejected</span><div class="track"><div class="fill r" style="width:@(Model.Rejected * 100 / maxStatus)%"></div></div><em>@Model.Rejected</em></div>
+    </div>
+</div>

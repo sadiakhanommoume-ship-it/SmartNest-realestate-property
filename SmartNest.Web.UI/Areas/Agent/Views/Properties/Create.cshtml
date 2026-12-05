@@ -1,0 +1,38 @@
+@model PropertyCreateDto
+@{
+    ViewData["Title"] = "Add new property";
+}
+
+<h1>Add new property</h1>
+
+@{
+    var fee = ViewBag.FeeInfo as ListingFeeInfoDto;
+}
+@if (fee != null)
+{
+    if (fee.NextIsFree)
+    {
+        <p class="flash flash-ok">Your first property is free.</p>
+    }
+    else
+    {
+        <p class="flash flash-warn">Listing fee: BDT @fee.Fee.ToString("N0") for this property. After you submit, you will be asked to pay so the Admin can review it.</p>
+    }
+}
+
+<div class="panel">
+    <form asp-area="Agent" asp-controller="Properties" asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="flash flash-err"></div>
+
+        <partial name="_PropertyFields" model="Model" />
+
+        <div class="field">
+            <label>Images (JPG or PNG, max 5 MB each, up to 10)</label>
+            <input type="file" name="images" multiple accept=".jpg,.jpeg,.png" required />
+        </div>
+
+        <p class="muted">New properties stay Pending until the Admin approves them.</p>
+        <button type="submit" class="btn btn-solid">Submit for approval</button>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+    </form>
+</div>

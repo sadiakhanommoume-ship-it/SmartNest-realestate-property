@@ -1,0 +1,40 @@
+@model List<InquiryItemDto>
+@{
+    ViewData["Title"] = "Inquiries";
+}
+
+<div class="page-head">
+    <h1>Inquiries on my properties</h1>
+    <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Back to dashboard</a>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="muted">No inquiries yet.</p>
+}
+
+@foreach (var i in Model)
+{
+    <div class="panel">
+        <div class="page-head">
+            <h3>@i.PropertyTitle</h3>
+            <span class="muted">@i.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+        </div>
+        <p class="muted"><b>@i.SenderName</b> &nbsp; @i.SenderEmail &nbsp; @i.SenderPhone</p>
+        <p>@i.Message</p>
+
+        @foreach (var r in i.Replies)
+        {
+            <div class="reply @(r.IsFromAgent ? "agent-reply" : "")">
+                <b>@(r.IsFromAgent ? "You" : r.SenderName)</b>
+                <span class="muted"> @r.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</span>
+                <p>@r.Message</p>
+            </div>
+        }
+
+        <form asp-area="Agent" asp-controller="Inquiries" asp-action="Reply" asp-route-id="@i.Id" method="post">
+            <textarea name="message" class="input" rows="2" maxlength="500" required placeholder="Write a reply"></textarea>
+            <button type="submit" class="btn btn-solid">Send reply</button>
+        </form>
+    </div>
+}

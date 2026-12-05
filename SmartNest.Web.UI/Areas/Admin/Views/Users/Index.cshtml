@@ -1,0 +1,61 @@
+@model List<AdminUserDto>
+@{
+    var heading = (string)ViewBag.Heading;
+    var role = ViewBag.Role as string;
+    var blockedFilter = (bool)ViewBag.Blocked;
+    var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    ViewData["Title"] = heading;
+    ViewData["Crumb"] = heading;
+}
+
+<div class="section-top">
+    <div>
+        <h2>@heading</h2>
+        <p>View and manage registered buyers, renters, agents and property owners.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <input class="search" data-table="userTable" oninput="filterRows(this)" placeholder="Search by name or email..." aria-label="Search users" />
+    </div>
+    <div class="table-wrap">
+        <table id="userTable">
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr data-search="@($"{u.FullName} {u.Email}".ToLowerInvariant())">
+                        <td class="property-title">@u.FullName</td>
+                        <td>@u.Email</td>
+                        <td>@u.Phone</td>
+                        <td>@u.Role</td>
+                        <td><partial name="_StatusPill" model='u.IsBlocked ? "Blocked" : "Active"' /></td>
+                        <td>
+                            @if (u.Id == me)
+                            {
+                                <span class="muted">(you)</span>
+                            }
+                            else if (u.IsBlocked)
+                            {
+                                <form asp-action="Unblock" asp-route-id="@u.Id" asp-route-role="@role" asp-route-blocked="@blockedFilter" method="post" class="inline" onsubmit="return confirm('Unblock this account?');">
+                                    <button type="submit" class="action approve">Unblock</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="Block" asp-route-id="@u.Id" asp-route-role="@role" asp-route-blocked="@blockedFilter" method="post" class="inline" onsubmit="return confirm('@(u.Role == "Agent" ? "Block this agent? Their properties will be hidden from public listings." : "Block this account?")');">
+                                    <button type="submit" class="action reject">Block</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="6">No matching accounts.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

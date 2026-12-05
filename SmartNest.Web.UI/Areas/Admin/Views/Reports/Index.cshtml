@@ -1,0 +1,62 @@
+@model List<ReportItemDto>
+@{
+    var status = ViewBag.Status as ReportStatus?;
+    ViewData["Title"] = "Reported Listings";
+    ViewData["Crumb"] = "Moderation / Reported Listings";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Reported Listings</h2>
+        <p>Listings that users reported as fake, wrong or spam. Open a listing to check it or delete it.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <div class="filters">
+            <a class="@(status == null ? "primary" : "secondary")" asp-action="Index">All</a>
+            <a class="@(status == ReportStatus.Open ? "primary" : "secondary")" asp-action="Index" asp-route-status="Open">Open</a>
+            <a class="@(status == ReportStatus.Reviewed ? "primary" : "secondary")" asp-action="Index" asp-route-status="Reviewed">Reviewed</a>
+            <a class="@(status == ReportStatus.Dismissed ? "primary" : "secondary")" asp-action="Index" asp-route-status="Dismissed">Dismissed</a>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Property</th><th>Reported by</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>
+                            <a class="property-title" asp-controller="Properties" asp-action="Details" asp-route-id="@r.PropertyId">@r.PropertyTitle</a>
+                            <div class="muted">@r.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div>
+                        </td>
+                        <td>@r.ReportedByName</td>
+                        <td class="msg-cell"><b>@r.Reason</b><br /><span class="muted">@r.Details</span></td>
+                        <td><partial name="_StatusPill" model="@r.Status.ToString()" /></td>
+                        <td>
+                            @if (r.Status == ReportStatus.Open)
+                            {
+                                <div class="actions">
+                                    <form asp-action="Review" asp-route-id="@r.Id" method="post">
+                                        <input type="hidden" name="status" value="Reviewed" />
+                                        <button type="submit" class="action approve">Mark reviewed</button>
+                                    </form>
+                                    <form asp-action="Review" asp-route-id="@r.Id" method="post">
+                                        <input type="hidden" name="status" value="Dismissed" />
+                                        <button type="submit" class="action reject">Dismiss</button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="5">No reports.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

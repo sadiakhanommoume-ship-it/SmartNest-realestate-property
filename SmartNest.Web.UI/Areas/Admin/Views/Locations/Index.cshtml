@@ -1,0 +1,50 @@
+@model List<LocationDto>
+@{
+    ViewData["Title"] = "Areas";
+    ViewData["Crumb"] = "Location Management / Areas";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Areas</h2>
+        <p>Configure the areas (for example Mirpur 10) that agents can choose for a listing.</p>
+    </div>
+</div>
+
+<div class="notice"><i class="fa-solid fa-circle-info"></i> Values already referenced by a property cannot be deleted. Names must be unique.</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h3>Areas</h3>
+        <a class="primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add Area</a>
+    </div>
+    <div class="toolbar">
+        <input class="search" data-table="areaTable" oninput="filterRows(this)" placeholder="Search area or city..." />
+    </div>
+    <div class="table-wrap">
+        <table id="areaTable">
+            <thead><tr><th>Area</th><th>City</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var l in Model)
+                {
+                    <tr data-search="@($"{l.Name} {l.City}".ToLowerInvariant())">
+                        <td class="property-title">@l.Name</td>
+                        <td>@l.City</td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" asp-action="Edit" asp-route-id="@l.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@l.Id" method="post" onsubmit="return confirm('Delete this area?');">
+                                    <button type="submit" class="action reject">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="3">No areas yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

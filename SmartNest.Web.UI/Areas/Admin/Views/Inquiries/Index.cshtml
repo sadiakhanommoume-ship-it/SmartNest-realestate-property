@@ -1,0 +1,39 @@
+@model List<InquiryItemDto>
+@{
+    ViewData["Title"] = "All Inquiries";
+    ViewData["Crumb"] = "Inquiry Management / All Inquiries";
+}
+
+<div class="section-top">
+    <div>
+        <h2>All Inquiries</h2>
+        <p>A read-only overview of the messages users sent to agents. Only agents reply to inquiries.</p>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="toolbar">
+        <input class="search" data-table="inqTable" oninput="filterRows(this)" placeholder="Search property, sender or message..." />
+    </div>
+    <div class="table-wrap">
+        <table id="inqTable">
+            <thead><tr><th>Property</th><th>From</th><th>Message</th><th>Replies</th><th>Date</th></tr></thead>
+            <tbody>
+                @foreach (var i in Model)
+                {
+                    <tr data-search="@($"{i.PropertyTitle} {i.SenderName} {i.Message}".ToLowerInvariant())">
+                        <td class="property-title">@i.PropertyTitle</td>
+                        <td>@i.SenderName<br /><span class="muted">@i.SenderEmail</span></td>
+                        <td class="msg-cell">@i.Message</td>
+                        <td>@i.Replies.Count</td>
+                        <td>@i.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="5">No inquiries yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

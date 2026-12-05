@@ -1,0 +1,51 @@
+@model List<CityDto>
+@{
+    ViewData["Title"] = "Cities";
+    ViewData["Crumb"] = "Location Management / Cities";
+}
+
+<div class="section-top">
+    <div>
+        <h2>Cities</h2>
+        <p>Configure the cities (grouped by division) that areas belong to.</p>
+    </div>
+</div>
+
+<div class="notice"><i class="fa-solid fa-circle-info"></i> A city that already has areas cannot be deleted. City names must be unique inside a division.</div>
+
+<div class="panel">
+    <div class="panel-head">
+        <h3>Cities</h3>
+        <a class="primary" asp-action="Create"><i class="fa-solid fa-plus"></i> Add City</a>
+    </div>
+    <div class="toolbar">
+        <input class="search" data-table="cityTable" oninput="filterRows(this)" placeholder="Search city or division..." />
+    </div>
+    <div class="table-wrap">
+        <table id="cityTable">
+            <thead><tr><th>City</th><th>Division</th><th>Areas</th><th>Action</th></tr></thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr data-search="@($"{c.Name} {c.DivisionName}".ToLowerInvariant())">
+                        <td class="property-title">@c.Name</td>
+                        <td>@c.DivisionName</td>
+                        <td>@c.AreaCount</td>
+                        <td>
+                            <div class="actions">
+                                <a class="action" asp-action="Edit" asp-route-id="@c.Id">Edit</a>
+                                <form asp-action="Delete" asp-route-id="@c.Id" method="post" onsubmit="return confirm('Delete this city?');">
+                                    <button type="submit" class="action reject">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td class="empty" colspan="4">No cities yet.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

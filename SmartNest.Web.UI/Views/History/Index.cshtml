@@ -1,0 +1,40 @@
+﻿@model List<ViewHistoryItemDto>
+@{
+    ViewData["Title"] = "Recently viewed";
+}
+
+<h1>Recently viewed</h1>
+<p class="muted">Properties you opened, latest first.</p>
+
+@if (!Model.Any())
+{
+    <p class="muted">You have not opened any property yet.</p>
+}
+
+<div class="grid">
+    @foreach (var p in Model)
+    {
+        <a class="card-link" asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@p.PropertyId">
+            <div class="card">
+                <div class="photo">
+                    @if (p.MainImageUrl == null)
+                    {
+                        <span>Property photo</span>
+                    }
+                    else
+                    {
+
+                        <img src="@p.MainImageUrl" alt="@p.Title" />
+                    }
+                </div>
+                <div class="card-body">
+                    <span class="badge">For @p.ListingType</span>
+                    <h3>@p.Title</h3>
+                    <p class="muted">@p.Location</p>
+                    <p class="price">BDT @p.Price.ToString("N0")@(p.ListingType == ListingType.Rent ? " / month" : "")</p>
+                    <p class="muted">Viewed @p.ViewedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</p>
+                </div>
+            </div>
+        </a>
+    }
+</div>

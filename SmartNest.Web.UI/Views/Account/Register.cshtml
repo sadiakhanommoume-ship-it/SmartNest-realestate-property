@@ -1,0 +1,186 @@
+@model RegisterDto
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="auth-card">
+    <h1>Create your account</h1>
+    <p class="muted">Join as a User to find homes, or as an Agent to list them</p>
+
+    <form asp-action="Register" method="post">
+        <div asp-validation-summary="ModelOnly" class="flash flash-err"></div>
+
+        <div class="field">
+            <label asp-for="FullName">Full name</label>
+            <input asp-for="FullName" placeholder="Your full name" />
+            <span asp-validation-for="FullName" class="field-err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Email">Email</label>
+            <input asp-for="Email" placeholder="you@example.com" />
+            <span asp-validation-for="Email" class="field-err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Phone">Phone</label>
+            <input asp-for="Phone" placeholder="01XXXXXXXXX" />
+            <span asp-validation-for="Phone" class="field-err"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Password">Password</label>
+            <input asp-for="Password" type="password" placeholder="At least 8 characters" />
+            <span asp-validation-for="Password" class="field-err"></span>
+            <small class="muted">Must contain a capital letter, a small letter and a number.</small>
+        </div>
+        <div class="field">
+            <label asp-for="Role">I want to</label>
+            <select asp-for="Role">
+                <option value="User">User (Buyer / Renter)</option>
+                <option value="Agent">Agent (list properties)</option>
+            </select>
+        </div>
+        <button type="submit" class="btn btn-solid btn-block">Create account</button>
+    </form>
+
+    <p class="center"><a asp-action="Login">Already have an account? Login</a></p>
+</div>
+<style>
+    /* ১. পেজের প্রিমিয়াম ব্যাকগ্রাউন্ড (Midnight Navy সফট গ্রেডিয়েন্ট) */
+    body {
+        background: radial-gradient(circle at top right, #e2e8f0 0%, #f1f5f9 45%, #e2e8f0 100%) !important;
+        min-height: 100vh !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    }
+
+    /* ২. নেভবারকে হোম পেজের সাথে ম্যাচ করা */
+    .topbar {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(10px) !important;
+        border-bottom: 1px solid #e2e8f0 !important;
+    }
+
+    .brand {
+        color: #0f172a !important;
+        font-weight: 800 !important;
+    }
+
+    .topbar nav a, .navlink {
+        color: #334155 !important;
+        font-weight: 600 !important;
+    }
+
+        .topbar nav a:hover {
+            color: #d97706 !important;
+        }
+
+    .topbar .btn-outline {
+        border: 1.5px solid #0f172a !important;
+        color: #0f172a !important;
+    }
+
+    .topbar .btn-solid {
+        background: #0f172a !important;
+        border-color: #0f172a !important;
+        color: #fff !important;
+    }
+
+    /* ৩. প্রফেশনাল লগইন কার্ড */
+    .auth-card {
+        max-width: 430px !important;
+        margin: 54px auto !important;
+        background: #ffffff !important;
+        border: 1px solid rgba(15, 23, 42, 0.08) !important;
+        border-top: 4px solid #d97706 !important; /* ওপরে প্রিমিয়াম গোল্ড বর্ডার */
+        border-radius: 18px !important;
+        padding: 38px 36px !important;
+        box-shadow: 0 20px 45px rgba(15, 23, 42, 0.09) !important;
+    }
+
+        /* হেডিং এবং সাবটাইটেল */
+        .auth-card h1, .auth-card h2 {
+            font-size: 28px !important;
+            font-weight: 800 !important;
+            color: #0f172a !important;
+            margin: 0 0 6px !important;
+            letter-spacing: -0.5px !important;
+        }
+
+        .auth-card > p.muted, .auth-card > p:first-of-type {
+            color: #64748b !important;
+            font-size: 14.5px !important;
+            margin: 0 0 26px !important;
+        }
+
+    /* ৪. ইনপুট ফিল্ড ও লেবেল */
+    .field {
+        margin-bottom: 18px !important;
+        text-align: left !important;
+    }
+
+        .field label {
+            display: block !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            color: #1e293b !important;
+            margin-bottom: 7px !important;
+        }
+
+        .field input {
+            width: 100% !important;
+            height: 46px !important;
+            padding: 0 14px !important;
+            border: 1.5px solid #cbd5e1 !important;
+            border-radius: 10px !important;
+            font-size: 14.5px !important;
+            color: #0f172a !important;
+            background-color: #f8fafc !important;
+            transition: all 0.2s ease !important;
+        }
+
+            .field input:focus {
+                outline: none !important;
+                border-color: #d97706 !important;
+                background-color: #ffffff !important;
+                box-shadow: 0 0 0 3.5px rgba(217, 119, 6, 0.15) !important;
+            }
+
+    /* ৫. বাটন এলাইনমেন্ট ফিক্স (ইনপুট বক্সের সাথে হুবহু সমান হবে) */
+    .auth-card button[type="submit"],
+    .btn-block {
+        width: 100% !important;
+        height: 48px !important;
+        margin: 8px 0 0 0 !important; /* বাম-ডানের বাড়তি মার্জিন রিমুভ */
+        background: #0f172a !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.3px !important;
+        box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18) !important;
+        transition: background 0.2s ease, transform 0.15s ease !important;
+    }
+
+        .auth-card button[type="submit"]:hover,
+        .btn-block:hover {
+            background: #1e293b !important;
+            transform: translateY(-1px) !important;
+        }
+
+    /* ৬. নিচের "New here? Create an account" লিংক */
+    .auth-card p.center, .auth-card a {
+        font-size: 14px !important;
+        color: #64748b !important;
+        margin-top: 20px !important;
+    }
+
+    .auth-card a {
+        color: #d97706 !important;
+        font-weight: 700 !important;
+        text-decoration: none !important;
+    }
+
+        .auth-card a:hover {
+            text-decoration: underline !important;
+            color: #b45309 !important;
+        }
+</style>

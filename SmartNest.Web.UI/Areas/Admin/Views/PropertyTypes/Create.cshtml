@@ -1,0 +1,22 @@
+@model PropertyTypeSaveDto
+@{
+    ViewData["Title"] = "Add Property Type";
+    ViewData["Crumb"] = "Property Configuration / Property Types";
+}
+
+<a class="back-link" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to property types</a>
+
+<div class="panel form-panel">
+    <div class="panel-head"><div><h3>Add Property Type</h3><p>Configure the value used when agents create listings.</p></div></div>
+    <form asp-action="Create" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label class="field">Name
+            <input asp-for="Name" maxlength="50" placeholder="e.g. Duplex" />
+            <span asp-validation-for="Name" class="field-err"></span>
+        </label>
+        <div class="modal-actions">
+            <a class="secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="primary">Save</button>
+        </div>
+    </form>
+</div>

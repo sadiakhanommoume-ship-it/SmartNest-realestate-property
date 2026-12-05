@@ -1,0 +1,26 @@
+@model CitySaveDto
+@{
+    ViewData["Title"] = "Edit City";
+    ViewData["Crumb"] = "Location Management / Cities";
+}
+
+<a class="back-link" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to cities</a>
+
+<div class="panel form-panel">
+    <div class="panel-head"><div><h3>Edit City</h3><p>The division groups cities together.</p></div></div>
+    <form asp-action="Edit" asp-route-id="@ViewBag.Id" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label class="field">City name
+            <input asp-for="Name" maxlength="100" placeholder="e.g. Gazipur" />
+            <span asp-validation-for="Name" class="field-err"></span>
+        </label>
+        <label class="field">Division
+            <select asp-for="DivisionId" asp-items="(SelectList)ViewBag.Divisions"><option value="">Select division</option></select>
+            <span asp-validation-for="DivisionId" class="field-err"></span>
+        </label>
+        <div class="modal-actions">
+            <a class="secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="primary">Update</button>
+        </div>
+    </form>
+</div>

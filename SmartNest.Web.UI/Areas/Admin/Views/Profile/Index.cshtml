@@ -1,0 +1,45 @@
+@model UpdateProfileDto
+@{
+    ViewData["Title"] = "My Profile";
+    ViewData["Crumb"] = "Account / My Profile";
+    var profile = ViewBag.Profile as ProfileDto;
+}
+
+<div class="section-top">
+    <div>
+        <h2>My Profile</h2>
+        <p>Your administrator account. Admin accounts are created by the system, not by public registration.</p>
+    </div>
+</div>
+
+<div class="layout">
+    <div class="panel">
+        <div class="panel-head"><div><h3>Edit details</h3><p>Update your name and phone number</p></div></div>
+        <form asp-action="Index" method="post" class="form-body">
+            <div asp-validation-summary="ModelOnly"></div>
+            <label class="field">Full name
+                <input asp-for="FullName" maxlength="100" />
+                <span asp-validation-for="FullName" class="field-err"></span>
+            </label>
+            <label class="field">Phone
+                <input asp-for="Phone" placeholder="01XXXXXXXXX" />
+                <span asp-validation-for="Phone" class="field-err"></span>
+            </label>
+            <label class="field">Email
+                <input value="@profile?.Email" disabled />
+            </label>
+            <div class="modal-actions">
+                <button type="submit" class="primary">Save changes</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="panel">
+        <div class="panel-head"><h3>Account</h3></div>
+        <div class="detail">
+            <p><b>Role:</b> @profile?.Role</p>
+            <p><b>Created:</b> @profile?.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</p>
+            <a class="secondary" asp-action="ChangePassword"><i class="fa-solid fa-key"></i> Change password</a>
+        </div>
+    </div>
+</div>

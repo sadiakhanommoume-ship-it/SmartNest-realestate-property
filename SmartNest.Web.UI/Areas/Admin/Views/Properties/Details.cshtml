@@ -1,0 +1,116 @@
+@model AdminPropertyDetailDto
+@{
+    ViewData["Title"] = "Review Property";
+    ViewData["Crumb"] = "Properties / Review";
+    var history = ViewBag.History as List<StatusHistoryItemDto> ?? new List<StatusHistoryItemDto>();
+}
+
+<a class="back-link" asp-action="Pending"><i class="fa-solid fa-arrow-left"></i> Back to pending approvals</a>
+
+<div class="section-top">
+    <div>
+        <h2>@Model.Title</h2>
+        <p>Listing #@Model.Id · submitted @Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")@(Model.ApprovedAt != null ? $" · approved {Model.ApprovedAt.Value.ToLocalTime():dd MMM yyyy}" : "")</p>
+    </div>
+    <div class="crumb-actions">
+        <partial name="_StatusPill" model="@Model.Status.ToString()" />
+        <span class="chip">For @Model.ListingType</span>
+    </div>
+</div>
+
+<div class="layout">
+    <div>
+        <div class="panel">
+            <div class="gallery">
+                @foreach (var url in Model.ImageUrls)
+                {
+                    <img src="@url" alt="@Model.Title" />
+                }
+                @if (!Model.ImageUrls.Any())
+                {
+                    <span class="muted">No images.</span>
+                }
+            </div>
+            <div class="detail-grid three" style="padding:18px 20px">
+                <div><small>Price</small><strong>৳@Model.Price.ToString("N0")</strong></div>
+                <div><small>Location</small><strong>@Model.Location</strong></div>
+                <div><small>Property type</small><strong>@Model.PropertyType</strong></div>
+                <div><small>Bedrooms</small><strong>@Model.Bedrooms</strong></div>
+                <div><small>Bathrooms</small><strong>@Model.Bathrooms</strong></div>
+                <div><small>Area</small><strong>@Model.AreaSqft sqft</strong></div>
+            </div>
+            <div class="detail">
+                <b>Description</b>
+                <p>@Model.Description</p>
+                @if (Model.Status == PropertyStatus.Rejected && !string.IsNullOrEmpty(Model.RejectionReason))
+                {
+                    <p><b>Rejection reason:</b> @Model.RejectionReason</p>
+                }
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><div><h3>Status history</h3><p>Who changed the status, and when</p></div></div>
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>When</th><th>Change</th><th>By</th><th>Reason</th></tr></thead>
+                    <tbody>
+                        @foreach (var h in history)
+                        {
+                            <tr>
+                                <td>@h.ChangedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</td>
+                                <td>@h.FromStatus &rarr; @h.ToStatus</td>
+                                <td>@h.ChangedByName</td>
+                                <td class="msg-cell">@h.Reason</td>
+                            </tr>
+                        }
+                        @if (!history.Any())
+                        {
+                            <tr><td class="empty" colspan="4">No history recorded yet.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        @if (Model.Status == PropertyStatus.Pending)
+        {
+            <div class="panel">
+                <div class="panel-head"><h3>Decision</h3></div>
+                <div class="detail">
+                    <div class="actions">
+                        <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                            <button type="submit" class="primary"><i class="fa-solid fa-check"></i> Approve</button>
+                        </form>
+                        <button type="button" class="secondary" data-id="@Model.Id" data-title="@Model.Title" onclick="openReject(this)"><i class="fa-solid fa-xmark"></i> Reject</button>
+                    </div>
+                    <p class="muted" style="margin-top:12px">A rejection reason is mandatory and is shown to the agent.</p>
+                </div>
+            </div>
+        }
+
+        <div class="panel">
+            <div class="panel-head"><h3>Agent</h3></div>
+            <div class="detail">
+                <b>@Model.AgentName</b><br />
+                @Model.AgentEmail<br />
+                @Model.AgentPhone
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><h3>Listing fee</h3></div>
+            <div class="detail">@Model.FeeInfo</div>
+        </div>
+
+        <div class="panel">
+            <div class="detail">
+                <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Soft-delete this listing? It will be hidden from public search.');">
+                    <button type="submit" class="secondary"><i class="fa-regular fa-trash-can"></i> Delete this property</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

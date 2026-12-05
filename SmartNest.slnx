@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/API/">
+    <Project Path="SmartNest.API/SmartNest.API.csproj" />
+  </Folder>
+  <Folder Name="/Business/">
+    <Project Path="SmartNest.Facade/SmartNest.Facade.csproj" />
+  </Folder>
+  <Folder Name="/Library/">
+    <Project Path="SmartNest.DataAccess/SmartNest.DataAccess.csproj" />
+    <Project Path="SmartNest.Entities/SmartNest.Entities.csproj" />
+    <Project Path="SmartNest.Framework/SmartNest.Framework.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="SmartNest.Web.UI/SmartNest.Web.UI.csproj" />
+  </Folder>
+</Solution>

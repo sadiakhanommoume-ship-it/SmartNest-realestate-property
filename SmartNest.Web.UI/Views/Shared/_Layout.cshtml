@@ -1,0 +1,71 @@
+@using System.Security.Claims
+@using SmartNest.Facade.Interfaces
+@inject INotificationFacade Notifications
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var unread = 0;
+    if (isAuth)
+    {
+        unread = await Notifications.CountUnreadAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    }
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SmartNest</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">SmartNest</a>
+        <nav>
+            <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-ListingType="Sale">Buy</a>
+            <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-ListingType="Rent">Rent</a>
+            <a href="#">Agents</a>
+            <a asp-area="" asp-controller="Favorites" asp-action="Index">Favorites</a>
+        </nav>
+        <div class="auth">
+            @if (isAuth)
+            {
+                <span class="who">@User.Identity!.Name</span>
+                @if (User.IsInRole("User"))
+                {
+                    <a class="navlink" asp-area="" asp-controller="Inquiries" asp-action="Index">My inquiries</a>
+                    <a class="navlink" asp-area="" asp-controller="Visits" asp-action="Index">My visits</a>
+                    <a class="navlink" asp-area="" asp-controller="History" asp-action="Index">Viewed</a>
+                }
+                @if (!User.IsInRole("Admin"))
+                {
+                    <a class="navlink" asp-area="" asp-controller="Profile" asp-action="Index">My profile</a>
+                }
+                <a class="navlink" asp-area="" asp-controller="Notifications" asp-action="Index">
+                    Notifications @if (unread > 0) { <span class="count">@unread</span> }
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-outline" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin panel</a>
+                }
+                @if (User.IsInRole("Agent"))
+                {
+                    <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">My dashboard</a>
+                }
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="inline">
+                    <button type="submit" class="btn btn-outline">Logout</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn btn-outline" asp-area="" asp-controller="Account" asp-action="Login">Login</a>
+                <a class="btn btn-solid" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+            }
+        </div>
+    </header>
+    <main class="container">
+        @if (TempData["Success"] != null) { <p class="flash flash-ok">@TempData["Success"]</p> }
+        @if (TempData["Error"] != null) { <p class="flash flash-err">@TempData["Error"]</p> }
+        @RenderBody()
+    </main>
+</body>
+</html>

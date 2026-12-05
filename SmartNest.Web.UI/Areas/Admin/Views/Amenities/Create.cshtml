@@ -1,0 +1,24 @@
+﻿@model AmenitySaveDto
+@{
+    ViewData["Title"] = "Add Amenity";
+    ViewData["Crumb"] = "Property Configuration / Amenities";
+}
+
+<a class="back-link" asp-action="Index"><i class="fa-solid fa-arrow-left"></i> Back to amenities</a>
+
+<div class="panel form-panel">
+    <div class="panel-head"><div><h3>Add Amenity</h3><p>Shown as a tick box on the Add property form.</p></div></div>
+    <form asp-action="Create" method="post" class="form-body">
+        <div asp-validation-summary="ModelOnly"></div>
+        <label class="field">
+            Name
+            <input asp-for="Name" maxlength="100" placeholder="e.g. Rooftop garden" />
+            <span asp-validation-for="Name" class="field-err"></span>
+        </label>
+        <label class="check"><input type="checkbox" asp-for="IsActive" /> Active</label>
+        <div class="modal-actions">
+            <a class="secondary" asp-action="Index">Cancel</a>
+            <button type="submit" class="primary">Save</button>
+        </div>
+    </form>
+</div>

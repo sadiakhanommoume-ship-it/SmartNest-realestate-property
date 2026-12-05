@@ -1,0 +1,37 @@
+@model List<NotificationItemDto>
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="page-head">
+    <h1>Notifications</h1>
+    <form asp-action="MarkAllRead" method="post">
+        <button type="submit" class="btn btn-outline">Mark all as read</button>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="muted">No notifications yet.</p>
+}
+
+@foreach (var n in Model)
+{
+    <div class="panel notif @(n.IsRead ? "" : "unread")">
+        <div class="page-head">
+            <b>@n.Title</b>
+            <span class="muted">@n.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")</span>
+        </div>
+        <p>@n.Message</p>
+        @if (!string.IsNullOrEmpty(n.LinkUrl) && Url.IsLocalUrl(n.LinkUrl))
+        {
+            <a class="btn btn-outline" href="@n.LinkUrl">Open</a>
+        }
+        @if (!n.IsRead)
+        {
+            <form asp-action="MarkRead" asp-route-id="@n.Id" method="post" class="inline">
+                <button type="submit" class="btn btn-outline">Mark as read</button>
+            </form>
+        }
+    </div>
+}

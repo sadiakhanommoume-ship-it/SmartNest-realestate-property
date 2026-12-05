@@ -1,0 +1,36 @@
+@model List<FavoriteItemDto>
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<h1>My Favorites</h1>
+<p class="muted">@Model.Count saved properties</p>
+
+@if (!Model.Any())
+{
+    <p class="muted">You have not saved any property yet.</p>
+}
+
+<div class="grid">
+    @foreach (var p in Model)
+    {
+        <div class="card">
+            <div class="photo">
+                @if (p.MainImageUrl == null) { <span>Property photo</span> } else { <img src="@p.MainImageUrl" alt="@p.Title" /> }
+            </div>
+            <div class="card-body">
+                <span class="badge">For @p.ListingType</span>
+                <h3>@p.Title</h3>
+                <p class="muted">@p.Location</p>
+                <p class="price">BDT @p.Price.ToString("N0")@(p.ListingType == ListingType.Rent ? " / month" : "")</p>
+                <p class="muted">@p.Bedrooms bed, @p.Bathrooms bath, @p.AreaSqft sqft</p>
+                <a class="btn btn-outline" asp-area="" asp-controller="Property" asp-action="Details" asp-route-id="@p.PropertyId">View details</a>
+                <form asp-area="" asp-controller="Favorites" asp-action="Remove" method="post" class="inline">
+                    <input type="hidden" name="propertyId" value="@p.PropertyId" />
+                    <input type="hidden" name="returnUrl" value="/Favorites" />
+                    <button type="submit" class="btn btn-outline">Remove</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,22 @@
+@model AgentPaymentDto
+@{
+    ViewData["Title"] = "Pay listing fee";
+}
+
+<h1>Pay listing fee</h1>
+
+<div class="panel form-panel">
+    <p>Your first property is free. Every property after that has a listing fee.</p>
+    <div class="facts">
+        <div><span>Property</span><b>@Model.PropertyTitle</b></div>
+        <div><span>Listing fee</span><b>BDT @Model.Amount.ToString("N0")</b></div>
+    </div>
+
+    <p class="flash flash-warn">Demo payment: no real money is taken. A real gateway (bKash / SSLCommerz) can be connected later.</p>
+
+    <form asp-area="Agent" asp-controller="Payments" asp-action="PayConfirmed" asp-route-id="@Model.Id" method="post">
+        <button type="submit" class="btn btn-solid">Pay BDT @Model.Amount.ToString("N0")</button>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Pay later</a>
+    </form>
+    <p class="muted">Until the fee is paid, the Admin cannot see or approve this property.</p>
+</div>

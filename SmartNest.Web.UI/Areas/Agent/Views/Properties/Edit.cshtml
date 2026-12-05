@@ -1,0 +1,54 @@
+@model AgentPropertyEditDto
+@{
+    ViewData["Title"] = "Edit property";
+    var cls = Model.Status switch
+    {
+        PropertyStatus.Approved => "tag tag-green",
+        PropertyStatus.Rejected => "tag tag-red",
+        _ => "tag tag-amber"
+    };
+}
+
+<h1>Edit property</h1>
+<p>Status: <span class="@cls">@Model.Status</span></p>
+
+@if (Model.Status == PropertyStatus.Rejected && !string.IsNullOrEmpty(Model.RejectionReason))
+{
+    <p class="flash flash-err">The Admin rejected this property. Reason: @Model.RejectionReason<br />Fix it and save, and it will be sent for approval again.</p>
+}
+
+<div class="panel">
+    <form asp-area="Agent" asp-controller="Properties" asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="flash flash-err"></div>
+
+        <partial name="_PropertyFields" model="Model" />
+
+        <p class="muted">If you change the price, location or type of an approved property, it goes back to Pending for approval.</p>
+        <button type="submit" class="btn btn-solid">Save changes</button>
+        <a class="btn btn-outline" asp-area="Agent" asp-controller="Dashboard" asp-action="Index">Cancel</a>
+    </form>
+</div>
+
+<div class="panel">
+    <h3>Images (@Model.Images.Count of 10)</h3>
+    <div class="gallery">
+        @foreach (var img in Model.Images)
+        {
+            <div class="thumb">
+                <img src="@img.Url" alt="property image" />
+                @if (img.IsMain) { <span class="tag tag-green">Main</span> }
+                <form asp-area="Agent" asp-controller="Properties" asp-action="DeleteImage" asp-route-id="@Model.Id" asp-route-imageId="@img.Id" method="post" onsubmit="return confirm('Delete this image?');">
+                    <button type="submit" class="btn btn-outline">Delete</button>
+                </form>
+            </div>
+        }
+    </div>
+
+    <form asp-area="Agent" asp-controller="Properties" asp-action="AddImages" asp-route-id="@Model.Id" method="post" enctype="multipart/form-data">
+        <div class="field">
+            <label>Add more images (JPG or PNG, max 5 MB each)</label>
+            <input type="file" name="images" multiple accept=".jpg,.jpeg,.png" required />
+        </div>
+        <button type="submit" class="btn btn-outline">Upload images</button>
+    </form>
+</div>
